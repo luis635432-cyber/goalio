@@ -9,36 +9,50 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#EFF3F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#10151A" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" href="./goalio.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./goalio.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f5f4f0;
-      --surface: #ffffff;
-      --surface-2: #ecebe6;
-      --text: #161616;
-      --muted: #666662;
-      --border: #d8d6cf;
-      --accent: #161616;
-      --accent-text: #ffffff;
-      --red: #d93829;
-      --amber: #d9820b;
-      --gray: #9a9994;
-      --green: #1f8a4c;
+      --bg: #EFF3F6;
+      --surface: #FFFFFF;
+      --surface-2: #E6EDF2;
+      --text: #20242A;
+      --muted: #7C8793;
+      --border: #D8E2E9;
+      --accent: #3B6E8F;
+      --accent-hover: #305A76;
+      --accent-text: #FFFFFF;
+      --accent-soft: rgba(59, 110, 143, 0.12);
+      --paper-bg: #FAF6EC;
+      --paper-line: rgba(59, 110, 143, 0.12);
+      --paper-margin: rgba(217, 56, 41, 0.22);
+      --red: #D93829;
+      --amber: #D9820B;
+      --gray: #8D96A0;
+      --green: #1F8A4C;
       --radius: 10px;
+      --shadow-sm: 0 2px 8px rgba(32, 36, 42, 0.05);
+      --shadow-lg: 0 14px 36px rgba(16, 21, 26, 0.18);
     }
     [data-theme="dark"] {
-      --bg: #111214;
-      --surface: #191b1f;
-      --surface-2: #22252b;
-      --text: #f0f0ed;
-      --muted: #9b9da3;
-      --border: #2e323a;
-      --accent: #f0f0ed;
-      --accent-text: #111214;
+      --bg: #10151A;
+      --surface: #171E25;
+      --surface-2: #202933;
+      --text: #ECF1F5;
+      --muted: #8FA0AF;
+      --border: #2B3744;
+      --accent: #5C98BF;
+      --accent-hover: #70AAD0;
+      --accent-text: #0C1217;
+      --accent-soft: rgba(92, 152, 191, 0.18);
+      --paper-bg: #1E1D19;
+      --paper-line: rgba(255, 248, 225, 0.08);
+      --paper-margin: rgba(217, 56, 41, 0.28);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
     }
     * { box-sizing: border-box; }
     body {
@@ -46,8 +60,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
+      line-height: 1.45;
     }
+
     /* Pantalla de Login */
     .auth-screen {
       min-height: 100vh;
@@ -65,7 +80,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+      box-shadow: var(--shadow-lg);
     }
     .auth-head { display: flex; align-items: center; gap: 10px; }
     .auth-error { color: var(--red); font-size: 0.85rem; min-height: 1.2em; }
@@ -82,6 +97,7 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
+      box-shadow: var(--shadow-sm);
     }
     .brand-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand {
@@ -117,15 +133,19 @@
     .view-switch button {
       background: transparent;
       border: none;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 7px;
       font-size: 0.86rem;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       white-space: nowrap;
+      color: var(--text);
     }
-    .view-switch button.active { background: var(--accent); color: var(--accent-text); }
+    .view-switch button.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
 
     .controls { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; position: relative; }
     button, input, select, textarea {
@@ -136,9 +156,16 @@
       border-radius: 8px;
       padding: 7px 11px;
     }
-    button { cursor: pointer; font-weight: 500; }
+    button { cursor: pointer; font-weight: 500; transition: background 0.15s, border-color 0.15s; }
+    button:hover { border-color: var(--accent); }
     button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-    button.active { outline: 2px solid var(--accent); }
+    button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+    .view-switch button.active, .day-chip.selected, .month-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
     .badge-red { background: var(--red); color: #fff; font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; }
 
     .menu-wrap { position: relative; }
@@ -154,8 +181,8 @@
       flex-direction: column;
       gap: 4px;
       min-width: 195px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.18);
-      z-index: 40;
+      box-shadow: var(--shadow-lg);
+      z-index: 45;
     }
     .menu-popover.open { display: flex; }
     .menu-popover button { text-align: left; background: transparent; border-color: transparent; }
@@ -182,7 +209,6 @@
       border: 1px solid var(--border);
       font-size: 0.82rem;
     }
-    .day-chip.selected { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
     .dots { display: flex; gap: 3px; margin-top: 4px; height: 6px; }
     .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gray); }
     .dot.high { background: var(--red); }
@@ -196,7 +222,14 @@
       .board { grid-template-columns: 1fr; }
       .col.hidden-mobile { display: none; }
     }
-    .col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-height: 260px; }
+    .col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 260px;
+      box-shadow: var(--shadow-sm);
+    }
     .col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 650; }
     .wip-warn { color: var(--amber); }
     .cards { display: flex; flex-direction: column; gap: 8px; }
@@ -209,7 +242,9 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      cursor: pointer;
     }
+    .card:hover { border-color: var(--accent); }
     .card-top { display: flex; gap: 8px; align-items: flex-start; }
     .prio { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
     .prio.high { background: var(--red); }
@@ -217,59 +252,230 @@
     .prio.low { background: var(--gray); }
     .card-title { font-weight: 600; flex: 1; }
     .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--muted); align-items: center; }
-    .tag { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); }
-    .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 2px; flex-wrap: wrap; }
-    .card-actions button { padding: 4px 8px; font-size: 0.78rem; }
+    .tag { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+    .comment-pill { font-size: 0.72rem; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .card-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 2px; flex-wrap: wrap; position: relative; }
+    .card-actions button { padding: 4px 8px; font-size: 0.78rem; background: var(--surface); }
 
+    /* Menú desplegable de mover en Tablero */
+    .move-popover {
+      position: fixed;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 155px;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+    }
+    .move-popover.open { display: flex; }
+    .move-popover button {
+      text-align: left;
+      background: transparent;
+      border-color: transparent;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+    }
+    .move-popover button:hover { background: var(--surface-2); }
+    .move-popover button.current { color: var(--accent); font-weight: 700; }
+
+    /* Planning */
     .radar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (max-width: 720px) { .radar-grid { grid-template-columns: repeat(2, 1fr); } }
-    .radar-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+    .radar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: left;
+      width: 100%;
+      box-shadow: var(--shadow-sm);
+    }
+    .radar-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
     .radar-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
     .radar-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
     .radar-value.danger { color: var(--red); }
     .radar-value.warn { color: var(--amber); }
 
+    .drop-zones {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 780px) { .drop-zones { display: none; } }
+    .drop-zone {
+      border: 1px dashed var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
     .view-bar {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px;
+      margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow-sm);
     }
-    .planning-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .planning-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
     .planning-group-header {
-      padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-weight: 650;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      transition: background 0.15s;
     }
     .planning-group-header.overdue { border-left: 4px solid var(--red); }
+    .planning-group-header.drag-over { background: var(--accent-soft); outline: 2px dashed var(--accent); outline-offset: -2px; }
     .batch-box { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.82rem; font-weight: 500; }
-    .batch-box button, .planning-group-header button { padding: 4px 9px; font-size: 0.78rem; }
-    .plan-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .batch-box button, .planning-group-header button { padding: 4px 9px; font-size: 0.78rem; background: var(--surface); }
+    .plan-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .plan-row:hover { background: var(--accent-soft); }
     .plan-row:last-child { border-bottom: none; }
     .plan-row-main { display: flex; align-items: flex-start; gap: 9px; flex: 1; min-width: 220px; }
     .plan-row-title { font-weight: 600; }
     .plan-row-title.done { text-decoration: line-through; color: var(--muted); }
     .plan-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-    .plan-actions button { padding: 4px 8px; font-size: 0.78rem; }
+    .plan-actions button { padding: 4px 8px; font-size: 0.78rem; background: var(--surface); }
 
-    .year-overview { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 14px; }
+    /* Popover flotante de hover en Planning */
+    .hover-popover {
+      position: fixed;
+      max-width: 340px;
+      width: min(340px, 90vw);
+      max-height: 280px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      display: none;
+      pointer-events: none;
+    }
+    .hover-popover.show { display: block; }
+    .hover-popover h4 { margin: 0 0 8px; font-size: 0.82rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; }
+    .hover-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .hover-item:last-child { border-bottom: none; }
+
+    /* Calendario */
+    .year-overview {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
     .year-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
     .months-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
     @media (max-width: 960px) { .months-grid { grid-template-columns: repeat(6, 1fr); } }
     @media (max-width: 560px) { .months-grid { grid-template-columns: repeat(4, 1fr); } }
-    .month-pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.8rem; }
-    .month-pill.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .month-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.8rem;
+    }
     .month-pill.loaded-amber { border-color: var(--amber); }
     .month-pill.loaded-red { border-color: var(--red); }
     .month-count { font-size: 0.72rem; color: var(--muted); }
-    .month-pill.active .month-count { color: inherit; opacity: 0.85; }
+    .month-pill.active .month-count { color: inherit; opacity: 0.9; }
 
-    .cal-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    .cal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+    }
     .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .cal-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; min-height: 112px; padding: 6px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
-    .cal-cell.muted { opacity: 0.42; }
+    .cal-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 112px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cal-cell:hover { border-color: var(--accent); }
+    .cal-cell.muted { opacity: 0.45; }
     .cal-cell.selected { outline: 2px solid var(--accent); }
     .cal-day-head { display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 0.82rem; font-weight: 650; }
     .today-num { background: var(--accent); color: var(--accent-text); border-radius: 999px; padding: 1px 6px; }
-    .cal-mini { display: flex; align-items: center; gap: 4px; font-size: 0.74rem; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+    .cal-mini {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .cal-mini:hover { border-color: var(--accent); background: var(--accent-soft); }
     .cal-dots-mobile { display: none; gap: 3px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
     .cal-agenda { display: none; margin-top: 14px; }
     @media (max-width: 780px) {
@@ -279,40 +485,167 @@
       .cal-dots-mobile { display: flex; }
       .cal-agenda { display: block; }
     }
-    .cal-more { font-size: 0.73rem; color: var(--muted); background: transparent; border: none; padding: 0; text-align: left; }
+    .cal-more { font-size: 0.73rem; color: var(--accent); font-weight: 600; background: transparent; border: none; padding: 0; text-align: left; }
 
+    /* Memorándums (Estilo Libreta Moleskine) */
     .memo-layout { display: grid; grid-template-columns: 310px 1fr; gap: 14px; align-items: start; }
     @media (max-width: 860px) { .memo-layout { grid-template-columns: 1fr; } }
-    .memo-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px; max-height: 72vh; overflow-y: auto; }
+    .memo-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 72vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-sm);
+    }
     .memo-sidebar-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .memo-list { display: flex; flex-direction: column; gap: 6px; }
-    .memo-item { width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .memo-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
     .memo-item.active { outline: 2px solid var(--accent); background: var(--surface); }
     .memo-item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .memo-item-title { font-weight: 650; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .memo-pin-tag { font-size: 0.72rem; color: var(--amber); font-weight: 600; flex: 0 0 auto; }
     .memo-item-preview { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .memo-editor-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 460px; }
-    .memo-title-input { width: 100%; font-size: 1.2rem; font-weight: 700; letter-spacing: -0.015em; padding: 10px 12px; background: var(--surface-2); }
-    .memo-textarea { width: 100%; flex: 1; min-height: 340px; resize: vertical; font-size: 0.98rem; line-height: 1.65; padding: 14px; background: var(--surface-2); }
+    .memo-editor-card {
+      background: var(--paper-bg);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 4px 12px 12px 4px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 480px;
+      box-shadow: var(--shadow-sm), inset 10px 0 18px rgba(32, 36, 42, 0.035);
+    }
+    .memo-title-input {
+      width: 100%;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      padding: 8px 4px 10px;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--border);
+      border-radius: 0;
+    }
+    .memo-title-input:focus { outline: none; border-bottom-color: var(--accent); }
+    .memo-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 360px;
+      resize: vertical;
+      font-size: 0.98rem;
+      line-height: 28px;
+      padding: 4px 14px 18px 26px;
+      border: none;
+      border-radius: 0;
+      background-color: transparent;
+      background-image:
+        linear-gradient(to right, transparent 16px, var(--paper-margin) 16px, var(--paper-margin) 17px, transparent 17px),
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, var(--paper-line) 27px, var(--paper-line) 28px);
+      background-attachment: local;
+    }
+    .memo-textarea:focus { outline: none; }
     .memo-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .memo-toolbar button { background: var(--surface); }
 
-    .archive-box { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 14px; }
+    .archive-box {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 14px;
+      box-shadow: var(--shadow-sm);
+    }
     .archive-box.open { display: block; }
     .archive-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .hidden { display: none !important; }
 
-    dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); width: min(460px, 94vw); padding: 16px; }
-    dialog::backdrop { background: rgba(0,0,0,0.45); }
+    /* Modal grande de detalle de tarea y comentarios */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      width: min(640px, 95vw);
+      max-height: 92vh;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(16, 21, 26, 0.52); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .dialog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 560px) { .dialog-grid { grid-template-columns: 1fr; } }
     .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .date-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .date-shortcuts button { padding: 4px 8px; font-size: 0.8rem; }
+    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .date-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .date-shortcuts button { padding: 4px 8px; font-size: 0.78rem; }
+
+    .comments-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .comment-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .comment-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .comment-del {
+      background: transparent;
+      border: none;
+      padding: 0 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .comment-del:hover { color: var(--red); }
+    .comment-text { font-size: 0.9rem; white-space: pre-wrap; }
+    .comment-add { display: flex; gap: 8px; align-items: stretch; }
+    .comment-add input { flex: 1; }
 
     .toast {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: var(--accent); color: var(--accent-text); padding: 10px 14px; border-radius: 10px;
-      display: none; gap: 12px; align-items: center; z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      background: var(--text); color: var(--surface); padding: 10px 14px; border-radius: 10px;
+      display: none; gap: 12px; align-items: center; z-index: 95; box-shadow: var(--shadow-lg);
     }
     .toast.show { display: flex; }
     .toast button { background: transparent; color: inherit; border-color: currentColor; padding: 3px 9px; }
@@ -390,6 +723,7 @@
 
       <div class="filters" id="areaFilters"></div>
 
+      <!-- TABLERO -->
       <section id="boardView" class="hidden">
         <div id="weekStrip" class="week-strip"></div>
         <div class="mobile-tabs">
@@ -416,13 +750,20 @@
         </div>
       </section>
 
+      <!-- PLANNING -->
       <section id="planningView" class="hidden">
         <div id="radarGrid" class="radar-grid"></div>
+        <div class="drop-zones" id="planningDropZones">
+          <div class="drop-zone" data-drop-date="today">Arrastra aquí → Hoy</div>
+          <div class="drop-zone" data-drop-date="tomorrow">Arrastra aquí → Mañana</div>
+          <div class="drop-zone" data-drop-date="nodate">Arrastra aquí → Sin fecha</div>
+        </div>
         <div class="view-bar">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="meta">Agrupar por:</span>
             <button id="groupByDateBtn" type="button" class="active">Horizonte / Mes</button>
             <button id="groupByAreaBtn" type="button">Área</button>
+            <button id="clearRadarFilterBtn" type="button" class="hidden">Ver todas</button>
           </div>
           <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;cursor:pointer;">
             <input id="includeDonePlanning" type="checkbox" /> Incluir "Hecho"
@@ -431,6 +772,7 @@
         <div id="planningGroups"></div>
       </section>
 
+      <!-- CALENDARIO -->
       <section id="calendarView">
         <div class="year-overview">
           <div class="year-header">
@@ -460,6 +802,7 @@
         <div id="calAgenda" class="cal-agenda planning-group"></div>
       </section>
 
+      <!-- OBJETIVOS / MEMORÁNDUMS (ESTILO MOLESKINE) -->
       <section id="goalsView" class="hidden">
         <div class="memo-layout">
           <aside class="memo-sidebar">
@@ -481,7 +824,7 @@
               </div>
             </div>
             <input id="memoTitleInput" class="memo-title-input" type="text" placeholder="Título del pensamiento u objetivo..." />
-            <textarea id="memoContentInput" class="memo-textarea" placeholder="Escribe libremente, amplía ideas, anota hipótesis o vuelve más tarde para seguir desarrollando..."></textarea>
+            <textarea id="memoContentInput" class="memo-textarea" placeholder="Escribe libremente en tu libreta, amplía ideas, anota hipótesis o vuelve más tarde para seguir desarrollando..."></textarea>
           </div>
         </div>
       </section>
@@ -496,27 +839,41 @@
     </main>
   </div>
 
+  <!-- MODAL GRANDE DE TAREA Y COMENTARIOS -->
   <dialog id="taskDialog">
     <form method="dialog" id="taskForm">
-      <h3 id="dialogTitle" style="margin-top:0;">Nueva tarea</h3>
+      <div class="dialog-head">
+        <h3 id="dialogTitle" style="margin:0;">Nueva tarea</h3>
+        <button type="button" id="dialogCloseX" aria-label="Cerrar" style="padding:3px 9px;">✕</button>
+      </div>
       <input type="hidden" id="taskId" />
       <div class="field">
         <label>Título</label>
         <input id="taskTitle" required />
       </div>
-      <div class="field">
-        <label>Área</label>
-        <select id="taskArea">
-          <option>Trabajo</option><option>Casa</option><option>DIY</option><option>Trading</option><option>Personal</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Urgencia</label>
-        <select id="taskPriority">
-          <option value="high">Alta (Rojo)</option>
-          <option value="medium">Media (Ámbar)</option>
-          <option value="low">Baja (Gris)</option>
-        </select>
+      <div class="dialog-grid">
+        <div class="field">
+          <label>Estado</label>
+          <select id="taskStatus">
+            <option value="todo">Por hacer</option>
+            <option value="doing">En curso</option>
+            <option value="done">Hecho</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Área</label>
+          <select id="taskArea">
+            <option>Trabajo</option><option>Casa</option><option>DIY</option><option>Trading</option><option>Personal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Urgencia</label>
+          <select id="taskPriority">
+            <option value="high">Alta (Rojo)</option>
+            <option value="medium">Media (Ámbar)</option>
+            <option value="low">Baja (Gris)</option>
+          </select>
+        </div>
       </div>
       <div class="field">
         <label>Fecha objetivo</label>
@@ -529,15 +886,39 @@
         <input id="taskDate" type="date" />
       </div>
       <div class="field">
-        <label>Nota corta</label>
-        <textarea id="taskNotes" rows="2"></textarea>
+        <label>Nota / Descripción</label>
+        <textarea id="taskNotes" rows="3" placeholder="Detalles, enlaces o contexto de la tarea..."></textarea>
       </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
+
+      <div class="comments-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:0.9rem;">Comentarios y seguimiento</strong>
+          <span class="meta" id="commentsCount">0</span>
+        </div>
+        <div id="commentsList" class="comments-list"></div>
+        <div class="comment-add">
+          <input id="newCommentInput" type="text" placeholder="Añadir comentario (ej. llamado, pendiente respuesta)..." />
+          <button type="button" id="addCommentBtn">Añadir</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+        <button type="button" id="deleteInDialogBtn" style="margin-right:auto;color:var(--red);" class="hidden">Borrar tarea</button>
         <button type="button" id="cancelDialog">Cancelar</button>
         <button type="submit" class="primary">Guardar</button>
       </div>
     </form>
   </dialog>
+
+  <!-- MENÚ FLOTANTE PARA MOVER EN TABLERO -->
+  <div id="movePopover" class="move-popover" role="menu">
+    <button type="button" data-dest="todo">Por hacer</button>
+    <button type="button" data-dest="doing">En curso</button>
+    <button type="button" data-dest="done">Hecho</button>
+  </div>
+
+  <!-- POPOVER FLOTANTE DE HOVER EN PLANNING -->
+  <div id="hoverPopover" class="hover-popover" aria-hidden="true"></div>
 
   <div id="toast" class="toast">
     <span id="toastText"></span>
@@ -550,6 +931,9 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const STORAGE_KEY = "goalio_state_v1";
+    const COMMENTS_MARKER = "\n<!--GOALIO_COMMENTS:";
+    const COMMENTS_END = "-->";
+
     const LocalCache = {
       load() {
         try {
@@ -579,6 +963,7 @@
     let memoSaveTimer = null;
     let currentView = "calendar";
     let planningGroupBy = "date";
+    let radarFilter = null; // null | 'overdue' | 'hoyman' | 'week' | 'nodate'
     let includeDonePlanning = false;
     let includeDoneCalendar = false;
     let selectedDay = null;
@@ -587,11 +972,37 @@
     let mobileTab = "todo";
     let undoSnapshot = null;
     let undoTimer = null;
+    let moveTaskId = null;
+    let dialogComments = [];
+    let hoverTimer = null;
+    const hoverCache = new Map();
 
     const nowInit = new Date();
     let calYear = nowInit.getFullYear();
     let calMonth = nowInit.getMonth();
     let calSelectedDate = isoOffset(0);
+
+    // Serialización segura de comentarios dentro de `notes` (sin tocar SQL)
+    function unpackNotes(raw) {
+      const text = String(raw || "");
+      const idx = text.indexOf(COMMENTS_MARKER);
+      if (idx === -1) return { body: text, comments: [] };
+      const body = text.slice(0, idx);
+      const rest = text.slice(idx + COMMENTS_MARKER.length);
+      const endIdx = rest.lastIndexOf(COMMENTS_END);
+      if (endIdx === -1) return { body: text, comments: [] };
+      try {
+        const parsed = JSON.parse(rest.slice(0, endIdx));
+        return { body, comments: Array.isArray(parsed) ? parsed : [] };
+      } catch {
+        return { body, comments: [] };
+      }
+    }
+    function packNotes(body, comments) {
+      const cleanBody = String(body || "");
+      if (!comments || !comments.length) return cleanBody;
+      return `${cleanBody}${COMMENTS_MARKER}${JSON.stringify(comments)}${COMMENTS_END}`;
+    }
 
     function setSyncStatus(mode) {
       const dot = document.getElementById("syncDot");
@@ -800,11 +1211,44 @@
       document.getElementById("authScreen").classList.remove("hidden");
     };
 
+    // POPOVER HOVER (solo escritorio con ratón)
+    const hoverPopover = document.getElementById("hoverPopover");
+    function canHover() { return window.matchMedia && window.matchMedia("(hover: hover)").matches; }
+    function showHoverPopover(anchorEl, title, items) {
+      if (!canHover() || !items || !items.length) return;
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => {
+        hoverPopover.innerHTML = `<h4>${escapeHtml(title)} (${items.length})</h4>` +
+          items.map(t => `
+            <div class="hover-item">
+              <span class="prio ${t.priority}" style="margin-top:5px;"></span>
+              <div>
+                <div style="font-weight:600;">${escapeHtml(t.title)}</div>
+                <div class="meta">${escapeHtml(t.area)} · ${t.date || "Sin fecha"}</div>
+              </div>
+            </div>`).join("");
+        const rect = anchorEl.getBoundingClientRect();
+        hoverPopover.classList.add("show");
+        const popRect = hoverPopover.getBoundingClientRect();
+        let left = rect.left;
+        if (left + popRect.width > window.innerWidth - 12) left = window.innerWidth - popRect.width - 12;
+        if (left < 12) left = 12;
+        let top = rect.bottom + 6;
+        if (top + popRect.height > window.innerHeight - 12) top = Math.max(12, rect.top - popRect.height - 6);
+        hoverPopover.style.left = `${left}px`;
+        hoverPopover.style.top = `${top}px`;
+      }, 220);
+    }
+    function hideHoverPopover() {
+      clearTimeout(hoverTimer);
+      hoverPopover.classList.remove("show");
+    }
+
     // RENDER
     function matchesCommonFilters(t) {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       if (selectedArea !== "Todas" && t.area !== selectedArea) return false;
-      if (q && !`${t.title} ${t.notes || ""} ${t.area}`.toLowerCase().includes(q)) return false;
+      if (q && !`${t.title} ${unpackNotes(t.notes).body} ${t.area}`.toLowerCase().includes(q)) return false;
       return true;
     }
 
@@ -854,16 +1298,25 @@
         colEl.innerHTML = "";
         const items = state.tasks.filter(t => t.status === st && (!selectedDay || t.date === selectedDay) && matchesCommonFilters(t));
         items.forEach(t => {
+          const parsed = unpackNotes(t.notes);
           const card = document.createElement("article");
           card.className = "card";
           card.draggable = true;
           card.ondragstart = e => e.dataTransfer.setData("text/plain", t.id);
+          card.onclick = e => {
+            if (e.target.closest("button")) return;
+            openDialog(t);
+          };
           card.innerHTML = `
             <div class="card-top"><span class="prio ${t.priority}"></span><span class="card-title">${escapeHtml(t.title)}</span></div>
-            <div class="meta"><span class="tag">${escapeHtml(t.area)}</span>${t.date ? `<span>${t.date}</span>` : ""}</div>
-            ${t.notes ? `<div class="meta">${escapeHtml(t.notes)}</div>` : ""}
+            <div class="meta">
+              <span class="tag">${escapeHtml(t.area)}</span>
+              ${t.date ? `<span>${t.date}</span>` : ""}
+              ${parsed.comments.length ? `<span class="comment-pill">${parsed.comments.length} com.</span>` : ""}
+            </div>
+            ${parsed.body ? `<div class="meta">${escapeHtml(parsed.body)}</div>` : ""}
             <div class="card-actions">
-              <button type="button" data-move="${t.id}" title="Mover">→</button>
+              <button type="button" data-move="${t.id}" title="Elegir columna">→</button>
               <button type="button" data-edit="${t.id}">Editar</button>
               <button type="button" data-del="${t.id}">Borrar</button>
             </div>`;
@@ -891,8 +1344,9 @@
     }
 
     function renderPlanningRow(t) {
+      const parsed = unpackNotes(t.notes);
       return `
-        <div class="plan-row">
+        <div class="plan-row" draggable="true" data-task-id="${t.id}">
           <div class="plan-row-main">
             <span class="prio ${t.priority}"></span>
             <div>
@@ -901,6 +1355,7 @@
                 <span class="tag">${escapeHtml(t.area)}</span>
                 <span>${STATUS_LABEL[t.status]}</span>
                 <span>· ${t.date || "Sin fecha"}</span>
+                ${parsed.comments.length ? `<span class="comment-pill">${parsed.comments.length} com.</span>` : ""}
               </div>
             </div>
           </div>
@@ -914,33 +1369,57 @@
     }
 
     function renderPlanning() {
+      hoverCache.clear();
       const today = isoOffset(0);
       const tomorrow = isoOffset(1);
       const plus7 = isoOffset(7);
       const activeOnly = state.tasks.filter(t => t.status !== "done");
       const pool = state.tasks.filter(t => matchesCommonFilters(t) && (includeDonePlanning || t.status !== "done"));
-      const visibleOverdue = pool.filter(t => t.status !== "done" && t.date && t.date < today);
 
-      const radarOverdue = activeOnly.filter(t => t.date && t.date < today).length;
-      const radarHoyMan = activeOnly.filter(t => t.date === today || t.date === tomorrow).length;
-      const radarWeek = activeOnly.filter(t => t.date && t.date >= today && t.date <= plus7).length;
-      const radarNoDate = activeOnly.filter(t => !t.date).length;
+      const listOverdue = activeOnly.filter(t => t.date && t.date < today);
+      const listHoyMan = activeOnly.filter(t => t.date === today || t.date === tomorrow);
+      const listWeek = activeOnly.filter(t => t.date && t.date >= today && t.date <= plus7);
+      const listNoDate = activeOnly.filter(t => !t.date);
+
+      hoverCache.set("radar-overdue", { title: "Atrasadas", items: listOverdue });
+      hoverCache.set("radar-hoyman", { title: "Hoy + Mañana", items: listHoyMan });
+      hoverCache.set("radar-week", { title: "Próximos 7 días", items: listWeek });
+      hoverCache.set("radar-nodate", { title: "Sin fecha", items: listNoDate });
 
       document.getElementById("radarGrid").innerHTML = `
-        <div class="radar-card"><span class="radar-label">Atrasadas</span><span class="radar-value ${radarOverdue ? "danger" : ""}">${radarOverdue}</span></div>
-        <div class="radar-card"><span class="radar-label">Hoy + Mañana</span><span class="radar-value ${radarHoyMan >= 5 ? "warn" : ""}">${radarHoyMan}</span></div>
-        <div class="radar-card"><span class="radar-label">Próximos 7 días</span><span class="radar-value">${radarWeek}</span></div>
-        <div class="radar-card"><span class="radar-label">Sin fecha</span><span class="radar-value">${radarNoDate}</span></div>`;
+        <button type="button" class="radar-card ${radarFilter === "overdue" ? "active" : ""}" data-radar="overdue" data-hover-key="radar-overdue">
+          <span class="radar-label">Atrasadas</span><span class="radar-value ${listOverdue.length ? "danger" : ""}">${listOverdue.length}</span>
+        </button>
+        <button type="button" class="radar-card ${radarFilter === "hoyman" ? "active" : ""}" data-radar="hoyman" data-hover-key="radar-hoyman">
+          <span class="radar-label">Hoy + Mañana</span><span class="radar-value ${listHoyMan.length >= 5 ? "warn" : ""}">${listHoyMan.length}</span>
+        </button>
+        <button type="button" class="radar-card ${radarFilter === "week" ? "active" : ""}" data-radar="week" data-hover-key="radar-week">
+          <span class="radar-label">Próximos 7 días</span><span class="radar-value">${listWeek.length}</span>
+        </button>
+        <button type="button" class="radar-card ${radarFilter === "nodate" ? "active" : ""}" data-radar="nodate" data-hover-key="radar-nodate">
+          <span class="radar-label">Sin fecha</span><span class="radar-value">${listNoDate.length}</span>
+        </button>`;
+
+      document.getElementById("clearRadarFilterBtn").classList.toggle("hidden", !radarFilter);
+
+      let filteredPool = pool;
+      if (radarFilter === "overdue") filteredPool = pool.filter(t => t.status !== "done" && t.date && t.date < today);
+      else if (radarFilter === "hoyman") filteredPool = pool.filter(t => t.status !== "done" && (t.date === today || t.date === tomorrow));
+      else if (radarFilter === "week") filteredPool = pool.filter(t => t.status !== "done" && t.date && t.date >= today && t.date <= plus7);
+      else if (radarFilter === "nodate") filteredPool = pool.filter(t => t.status !== "done" && !t.date);
 
       const container = document.getElementById("planningGroups");
       container.innerHTML = "";
 
       if (planningGroupBy === "date") {
         const groups = [];
+        const visibleOverdue = filteredPool.filter(t => t.status !== "done" && t.date && t.date < today);
         if (visibleOverdue.length) {
-          const hiddenOverdue = radarOverdue - visibleOverdue.length;
+          const hiddenOverdue = listOverdue.length - visibleOverdue.length;
           const showBatch = visibleOverdue.length >= 4;
           groups.push({
+            key: "grp-overdue",
+            dropDate: today,
             title: `Atrasadas (${visibleOverdue.length})`,
             isOverdue: true,
             extraHtml: showBatch ? `
@@ -952,13 +1431,13 @@
             items: visibleOverdue.sort((a, b) => a.date.localeCompare(b.date))
           });
         }
-        const todayItems = pool.filter(t => t.date === today);
-        if (todayItems.length) groups.push({ title: `Hoy · ${today} (${todayItems.length})`, items: todayItems });
+        const todayItems = filteredPool.filter(t => t.date === today);
+        if (todayItems.length) groups.push({ key: "grp-today", dropDate: today, title: `Hoy · ${today} (${todayItems.length})`, items: todayItems });
 
-        const weekItems = pool.filter(t => t.date && t.date > today && t.date <= plus7).sort((a, b) => a.date.localeCompare(b.date));
-        if (weekItems.length) groups.push({ title: `Próximos 7 días (${weekItems.length})`, items: weekItems });
+        const weekItems = filteredPool.filter(t => t.date && t.date > today && t.date <= plus7).sort((a, b) => a.date.localeCompare(b.date));
+        if (weekItems.length) groups.push({ key: "grp-week", dropDate: tomorrow, title: `Próximos 7 días (${weekItems.length})`, items: weekItems });
 
-        const futureDated = pool.filter(t => t.date && t.date > plus7).sort((a, b) => a.date.localeCompare(b.date));
+        const futureDated = filteredPool.filter(t => t.date && t.date > plus7).sort((a, b) => a.date.localeCompare(b.date));
         const monthMap = new Map();
         futureDated.forEach(t => {
           const mk = monthKeyFromIso(t.date);
@@ -968,28 +1447,33 @@
         [...monthMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([mk, items]) => {
           const [y, m] = mk.split("-").map(Number);
           groups.push({
+            key: `grp-${mk}`,
+            dropDate: `${mk}-01`,
             title: `${formatMonthTitle(y, m - 1)} (${items.length})`,
             extraHtml: `<button type="button" data-jump-month="${mk}">Ver en Calendario</button>`,
             items
           });
         });
 
-        const noDateItems = pool.filter(t => !t.date);
-        if (noDateItems.length) groups.push({ title: `Sin fecha / Backlog (${noDateItems.length})`, items: noDateItems });
+        const noDateItems = filteredPool.filter(t => !t.date);
+        if (noDateItems.length) groups.push({ key: "grp-nodate", dropDate: "", title: `Sin fecha / Backlog (${noDateItems.length})`, items: noDateItems });
 
         groups.forEach(g => {
+          hoverCache.set(g.key, { title: g.title, items: g.items });
           const el = document.createElement("div");
           el.className = "planning-group";
-          el.innerHTML = `<div class="planning-group-header ${g.isOverdue ? "overdue" : ""}"><span>${g.title}</span>${g.extraHtml || ""}</div><div>${g.items.map(renderPlanningRow).join("")}</div>`;
+          el.innerHTML = `<div class="planning-group-header ${g.isOverdue ? "overdue" : ""}" data-hover-key="${g.key}" data-drop-iso="${g.dropDate}"><span>${g.title}</span>${g.extraHtml || ""}</div><div>${g.items.map(renderPlanningRow).join("")}</div>`;
           container.appendChild(el);
         });
       } else {
         REAL_AREAS.forEach(area => {
-          const items = pool.filter(t => t.area === area).sort((a, b) => (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31"));
+          const items = filteredPool.filter(t => t.area === area).sort((a, b) => (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31"));
           if (!items.length) return;
+          const key = `grp-area-${area}`;
+          hoverCache.set(key, { title: area, items });
           const el = document.createElement("div");
           el.className = "planning-group";
-          el.innerHTML = `<div class="planning-group-header"><span>${area} (${items.length})</span></div><div>${items.map(renderPlanningRow).join("")}</div>`;
+          el.innerHTML = `<div class="planning-group-header" data-hover-key="${key}"><span>${area} (${items.length})</span></div><div>${items.map(renderPlanningRow).join("")}</div>`;
           container.appendChild(el);
         });
       }
@@ -1161,19 +1645,76 @@
         : `<p class="meta">No hay tareas archivadas.</p>`;
     }
 
-    // EVENTOS
+    // COMENTARIOS EN MODAL
+    function renderComments() {
+      document.getElementById("commentsCount").textContent = dialogComments.length;
+      const listEl = document.getElementById("commentsList");
+      listEl.innerHTML = dialogComments.length
+        ? dialogComments.map((c, idx) => `
+            <div class="comment-item">
+              <div class="comment-head">
+                <span>${formatDateTime(c.at)}</span>
+                <button type="button" class="comment-del" data-del-comment="${idx}" title="Eliminar comentario">Borrar</button>
+              </div>
+              <div class="comment-text">${escapeHtml(c.text)}</div>
+            </div>`).join("")
+        : `<div class="meta">Aún no hay comentarios. Usa el campo de abajo para añadir seguimiento.</div>`;
+    }
+    document.getElementById("addCommentBtn").onclick = () => {
+      const inp = document.getElementById("newCommentInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      dialogComments.push({ id: crypto.randomUUID(), text, at: Date.now() });
+      inp.value = "";
+      renderComments();
+    };
+    document.getElementById("newCommentInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("addCommentBtn").click();
+      }
+    });
+    document.getElementById("commentsList").onclick = e => {
+      const idx = e.target.dataset.delComment;
+      if (idx === undefined) return;
+      dialogComments.splice(Number(idx), 1);
+      renderComments();
+    };
+
+    // EVENTOS NAVEGACIÓN
     document.getElementById("viewBoardBtn").onclick = () => { currentView = "board"; render(); };
     document.getElementById("viewPlanningBtn").onclick = () => { currentView = "planning"; render(); };
     document.getElementById("viewCalendarBtn").onclick = () => { currentView = "calendar"; render(); };
     document.getElementById("viewGoalsBtn").onclick = () => { currentView = "goals"; render(); };
 
     const moreMenu = document.getElementById("moreMenu");
+    const movePopover = document.getElementById("movePopover");
     document.getElementById("moreMenuBtn").onclick = e => {
       e.stopPropagation();
+      movePopover.classList.remove("open");
       const open = moreMenu.classList.toggle("open");
       e.currentTarget.setAttribute("aria-expanded", String(open));
     };
-    document.addEventListener("click", () => moreMenu.classList.remove("open"));
+    document.addEventListener("click", () => {
+      moreMenu.classList.remove("open");
+      movePopover.classList.remove("open");
+    });
+
+    movePopover.onclick = e => {
+      e.stopPropagation();
+      const dest = e.target.dataset.dest;
+      if (!dest || !moveTaskId) return;
+      const task = state.tasks.find(t => t.id === moveTaskId);
+      if (task) {
+        task.status = dest;
+        if (dest === "doing" && state.tasks.filter(t => t.status === "doing").length > 3) {
+          showToast("Aviso: superas 3 tareas En curso");
+        }
+        upsertTask(task);
+      }
+      movePopover.classList.remove("open");
+      moveTaskId = null;
+    };
 
     document.getElementById("syncNowBtn").onclick = () => loadFromCloud();
     document.getElementById("uploadLocalBtn").onclick = async () => {
@@ -1193,6 +1734,7 @@
       showToast("Datos locales sincronizados con Supabase");
     };
 
+    // MEMORÁNDUMS
     document.getElementById("newMemoBtn").onclick = () => {
       const note = { id: crypto.randomUUID(), title: "Nueva nota", content: "", pinned: false, updatedAt: Date.now() };
       state.memoNotes.unshift(note);
@@ -1272,10 +1814,71 @@
       showToast(`Pasada a Por hacer: "${extracted.slice(0, 34)}"`);
     };
 
+    // PLANNING: RADAR, HOVER Y DRAG & DROP
     document.getElementById("groupByDateBtn").onclick = () => { planningGroupBy = "date"; render(); };
     document.getElementById("groupByAreaBtn").onclick = () => { planningGroupBy = "area"; render(); };
+    document.getElementById("clearRadarFilterBtn").onclick = () => { radarFilter = null; render(); };
     document.getElementById("includeDonePlanning").onchange = e => { includeDonePlanning = e.target.checked; render(); };
     document.getElementById("includeDoneCalendar").onchange = e => { includeDoneCalendar = e.target.checked; render(); };
+
+    document.getElementById("radarGrid").onclick = e => {
+      const btn = e.target.closest("[data-radar]");
+      if (!btn) return;
+      const key = btn.dataset.radar;
+      radarFilter = radarFilter === key ? null : key;
+      renderPlanning();
+      if (radarFilter) document.getElementById("planningGroups").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    const planningSection = document.getElementById("planningView");
+    planningSection.addEventListener("mouseover", e => {
+      const target = e.target.closest("[data-hover-key]");
+      if (!target) return;
+      const info = hoverCache.get(target.dataset.hoverKey);
+      if (info) showHoverPopover(target, info.title, info.items);
+    });
+    planningSection.addEventListener("mouseout", e => {
+      if (e.target.closest("[data-hover-key]")) hideHoverPopover();
+    });
+
+    planningSection.addEventListener("dragstart", e => {
+      const row = e.target.closest(".plan-row[data-task-id]");
+      if (!row) return;
+      hideHoverPopover();
+      e.dataTransfer.setData("text/plain", row.dataset.taskId);
+    });
+    planningSection.addEventListener("dragover", e => {
+      const zone = e.target.closest(".drop-zone, .planning-group-header[data-drop-iso]");
+      if (!zone) return;
+      e.preventDefault();
+      zone.classList.add("drag-over");
+    });
+    planningSection.addEventListener("dragleave", e => {
+      const zone = e.target.closest(".drop-zone, .planning-group-header[data-drop-iso]");
+      if (zone) zone.classList.remove("drag-over");
+    });
+    planningSection.addEventListener("drop", e => {
+      const zone = e.target.closest(".drop-zone, .planning-group-header[data-drop-iso]");
+      if (!zone) return;
+      e.preventDefault();
+      zone.classList.remove("drag-over");
+      const id = e.dataTransfer.getData("text/plain");
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      if (zone.classList.contains("drop-zone")) {
+        const mode = zone.dataset.dropDate;
+        task.date = mode === "today" ? isoOffset(0) : mode === "tomorrow" ? isoOffset(1) : "";
+        upsertTask(task);
+        showToast(`Movida a ${mode === "today" ? "Hoy" : mode === "tomorrow" ? "Mañana" : "Sin fecha"}`);
+      } else {
+        const iso = zone.dataset.dropIso;
+        task.date = iso;
+        upsertTask(task);
+        showToast(`Fecha actualizada a ${iso || "Sin fecha"}`);
+      }
+    });
+
+    // CALENDARIO
     document.getElementById("prevYearBtn").onclick = () => { calYear -= 1; renderCalendar(); };
     document.getElementById("nextYearBtn").onclick = () => { calYear += 1; renderCalendar(); };
     document.getElementById("prevMonthBtn").onclick = () => { calMonth -= 1; if (calMonth < 0) { calMonth = 11; calYear -= 1; } renderCalendar(); };
@@ -1313,15 +1916,31 @@
     };
 
     document.getElementById("board").onclick = e => {
-      const id = e.target.dataset.move || e.target.dataset.edit || e.target.dataset.del;
+      const moveBtn = e.target.closest("[data-move]");
+      if (moveBtn) {
+        e.stopPropagation();
+        moveTaskId = moveBtn.dataset.move;
+        const task = state.tasks.find(t => t.id === moveTaskId);
+        if (!task) return;
+        movePopover.querySelectorAll("button").forEach(b => {
+          b.classList.toggle("current", b.dataset.dest === task.status);
+        });
+        const rect = moveBtn.getBoundingClientRect();
+        movePopover.classList.add("open");
+        const popRect = movePopover.getBoundingClientRect();
+        let left = rect.right - popRect.width;
+        if (left < 8) left = 8;
+        let top = rect.bottom + 6;
+        if (top + popRect.height > window.innerHeight - 8) top = rect.top - popRect.height - 6;
+        movePopover.style.left = `${left}px`;
+        movePopover.style.top = `${top}px`;
+        return;
+      }
+      const id = e.target.dataset.edit || e.target.dataset.del;
       if (!id) return;
       const idx = state.tasks.findIndex(t => t.id === id);
       if (idx === -1) return;
-      if (e.target.dataset.move) {
-        const order = { todo: "doing", doing: "done", done: "todo" };
-        state.tasks[idx].status = order[state.tasks[idx].status];
-        upsertTask(state.tasks[idx]);
-      } else if (e.target.dataset.edit) {
+      if (e.target.dataset.edit) {
         openDialog(state.tasks[idx]);
       } else if (e.target.dataset.del) {
         const removed = state.tasks[idx];
@@ -1350,13 +1969,20 @@
         return;
       }
       const id = e.target.dataset.planToday || e.target.dataset.planPlus1 || e.target.dataset.planNodate || e.target.dataset.planJump;
-      if (!id) return;
-      const task = state.tasks.find(t => t.id === id);
-      if (!task) return;
-      if (e.target.dataset.planToday) { task.date = isoOffset(0); upsertTask(task); }
-      else if (e.target.dataset.planPlus1) { task.date = addDaysToIso(task.date || isoOffset(0), 1); upsertTask(task); }
-      else if (e.target.dataset.planNodate) { task.date = ""; upsertTask(task); }
-      else if (e.target.dataset.planJump) { selectedDay = task.date || null; mobileTab = task.status; currentView = "board"; render(); }
+      if (id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+        if (e.target.dataset.planToday) { task.date = isoOffset(0); upsertTask(task); }
+        else if (e.target.dataset.planPlus1) { task.date = addDaysToIso(task.date || isoOffset(0), 1); upsertTask(task); }
+        else if (e.target.dataset.planNodate) { task.date = ""; upsertTask(task); }
+        else if (e.target.dataset.planJump) { selectedDay = task.date || null; mobileTab = task.status; currentView = "board"; render(); }
+        return;
+      }
+      const row = e.target.closest(".plan-row[data-task-id]");
+      if (row && !e.target.closest("button")) {
+        const task = state.tasks.find(t => t.id === row.dataset.taskId);
+        if (task) openDialog(task);
+      }
     }
     document.getElementById("planningGroups").onclick = handlePlanningAction;
 
@@ -1388,36 +2014,56 @@
 
     const dialog = document.getElementById("taskDialog");
     function openDialog(task = null, presetDate = "") {
-      document.getElementById("dialogTitle").textContent = task ? "Editar tarea" : "Nueva tarea";
+      const parsed = unpackNotes(task?.notes || "");
+      dialogComments = [...parsed.comments];
+      document.getElementById("dialogTitle").textContent = task ? "Detalle de tarea" : "Nueva tarea";
       document.getElementById("taskId").value = task?.id || "";
       document.getElementById("taskTitle").value = task?.title || "";
+      document.getElementById("taskStatus").value = task?.status || "todo";
       document.getElementById("taskArea").value = task?.area || (selectedArea !== "Todas" ? selectedArea : "Trabajo");
       document.getElementById("taskPriority").value = task?.priority || "medium";
       document.getElementById("taskDate").value = task?.date ?? presetDate;
-      document.getElementById("taskNotes").value = task?.notes || "";
+      document.getElementById("taskNotes").value = parsed.body || "";
+      document.getElementById("newCommentInput").value = "";
+      document.getElementById("deleteInDialogBtn").classList.toggle("hidden", !task);
+      renderComments();
       dialog.showModal();
     }
     document.getElementById("newTaskBtn").onclick = () => openDialog(null, currentView === "calendar" ? calSelectedDate : (selectedDay || ""));
     document.getElementById("cancelDialog").onclick = () => dialog.close();
+    document.getElementById("dialogCloseX").onclick = () => dialog.close();
+    document.getElementById("deleteInDialogBtn").onclick = () => {
+      const id = document.getElementById("taskId").value;
+      if (!id) return;
+      const idx = state.tasks.findIndex(t => t.id === id);
+      if (idx !== -1) {
+        state.tasks.splice(idx, 1);
+        deleteTaskDb(id);
+        showToast("Tarea borrada");
+      }
+      dialog.close();
+    };
     document.querySelectorAll(".date-shortcuts button").forEach(b => {
       b.onclick = () => { document.getElementById("taskDate").value = isoOffset(b.dataset.offset); };
     });
     document.getElementById("taskForm").onsubmit = e => {
       e.preventDefault();
       const id = document.getElementById("taskId").value;
+      const body = document.getElementById("taskNotes").value.trim();
       const payload = {
         title: document.getElementById("taskTitle").value.trim(),
+        status: document.getElementById("taskStatus").value,
         area: document.getElementById("taskArea").value,
         priority: document.getElementById("taskPriority").value,
         date: document.getElementById("taskDate").value,
-        notes: document.getElementById("taskNotes").value.trim()
+        notes: packNotes(body, dialogComments)
       };
       let task;
       if (id) {
         task = state.tasks.find(x => x.id === id);
         if (task) Object.assign(task, payload);
       } else {
-        task = { id: crypto.randomUUID(), status: "todo", ...payload };
+        task = { id: crypto.randomUUID(), ...payload };
         state.tasks.unshift(task);
       }
       dialog.close();
