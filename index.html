@@ -273,6 +273,7 @@
     .cal-dots-mobile { display: none; gap: 3px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
     .cal-agenda { display: none; margin-top: 14px; }
     @media (max-width: 780px) {
+      .year-overview { display: none; }
       .cal-cell { min-height: 48px; align-items: center; padding: 6px 2px; }
       .cal-mini, .cal-more { display: none !important; }
       .cal-dots-mobile { display: flex; }
@@ -349,10 +350,10 @@
           <span id="syncDot" class="sync-dot" title="Sincronizado con la nube"></span>
         </div>
         <nav class="view-switch" aria-label="Vista principal">
-          <button id="viewBoardBtn" class="active" type="button">Tablero</button>
-          <button id="viewPlanningBtn" type="button">Planning <span id="overdueBadge" class="badge-red hidden">0</span></button>
-          <button id="viewCalendarBtn" type="button">Calendario</button>
+          <button id="viewCalendarBtn" class="active" type="button">Calendario</button>
           <button id="viewGoalsBtn" type="button">Objetivos</button>
+          <button id="viewBoardBtn" type="button">Tablero</button>
+          <button id="viewPlanningBtn" type="button">Planning <span id="overdueBadge" class="badge-red hidden">0</span></button>
         </nav>
       </div>
       <div class="controls">
@@ -389,7 +390,7 @@
 
       <div class="filters" id="areaFilters"></div>
 
-      <section id="boardView">
+      <section id="boardView" class="hidden">
         <div id="weekStrip" class="week-strip"></div>
         <div class="mobile-tabs">
           <button data-tab="todo" class="active" type="button">Por hacer</button>
@@ -430,11 +431,11 @@
         <div id="planningGroups"></div>
       </section>
 
-      <section id="calendarView" class="hidden">
+      <section id="calendarView">
         <div class="year-overview">
           <div class="year-header">
             <button id="prevYearBtn" type="button">‹</button>
-            <strong id="yearLabel">2026</strong>
+            <strong id="yearLabel">2027</strong>
             <button id="nextYearBtn" type="button">›</button>
           </div>
           <div id="monthsGrid" class="months-grid"></div>
@@ -442,7 +443,7 @@
         <div class="view-bar">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <button id="prevMonthBtn" type="button">‹</button>
-            <strong id="monthLabel">Diciembre 2026</strong>
+            <strong id="monthLabel">Enero 2027</strong>
             <button id="nextMonthBtn" type="button">›</button>
             <button id="calTodayBtn" type="button">Hoy</button>
           </div>
@@ -576,7 +577,7 @@
     let currentUser = null;
     let realtimeChannel = null;
     let memoSaveTimer = null;
-    let currentView = "board";
+    let currentView = "calendar";
     let planningGroupBy = "date";
     let includeDonePlanning = false;
     let includeDoneCalendar = false;
