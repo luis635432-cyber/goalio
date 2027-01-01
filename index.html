@@ -521,24 +521,24 @@
     .memo-pin-tag { font-size: 0.72rem; color: var(--amber); font-weight: 600; flex: 0 0 auto; }
     .memo-item-preview { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .memo-editor-card {
+    .memo-editor-card, .task-paper-card {
       background: var(--paper-bg);
       border: 1px solid var(--border);
       border-left: 5px solid var(--accent);
       border-radius: 4px 12px 12px 4px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      min-height: 480px;
+      gap: 10px;
       box-shadow: var(--shadow-sm), inset 10px 0 18px rgba(32, 36, 42, 0.035);
     }
+    .memo-editor-card { min-height: 480px; }
     .memo-title-input {
       width: 100%;
       font-size: 1.25rem;
       font-weight: 700;
       letter-spacing: -0.015em;
-      padding: 8px 4px 10px;
+      padding: 6px 4px 10px;
       background: transparent;
       border: none;
       border-bottom: 1.5px solid var(--border);
@@ -578,69 +578,99 @@
     .archive-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
     .hidden { display: none !important; }
 
-    /* Modal grande de detalle de tarea y comentarios */
+    /* Modal grande de detalle de tarea (2 columnas en PC, tabs en móvil) */
     dialog {
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--surface);
       color: var(--text);
-      width: min(640px, 95vw);
+      width: min(920px, 95vw);
       max-height: 92vh;
-      padding: 20px;
+      padding: 18px 20px;
       box-shadow: var(--shadow-lg);
       overflow-y: auto;
     }
     dialog::backdrop { background: rgba(16, 21, 26, 0.52); }
     .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .dialog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    @media (max-width: 560px) { .dialog-grid { grid-template-columns: 1fr; } }
-    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .field label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-    .date-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
-    .date-shortcuts button { padding: 4px 8px; font-size: 0.78rem; }
-
-    .comments-section {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+    .dialog-mobile-tabs {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .dialog-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .dialog-side {
       display: flex;
       flex-direction: column;
       gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .dialog-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 780px) {
+      dialog { width: 96vw; padding: 14px; }
+      .dialog-mobile-tabs { display: grid; }
+      .dialog-layout { grid-template-columns: 1fr; gap: 12px; }
+      .dialog-main.hidden-tab, .dialog-side.hidden-tab { display: none; }
+      .task-paper-card .memo-textarea { min-height: 290px; }
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+    .field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .date-shortcuts { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+    .date-shortcuts button { padding: 3px 7px; font-size: 0.75rem; background: var(--surface); }
+
+    .comments-section {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
     .comments-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       max-height: 220px;
       overflow-y: auto;
     }
     .comment-item {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
     .comment-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
     .comment-del {
       background: transparent;
       border: none;
       padding: 0 4px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
     }
     .comment-del:hover { color: var(--red); }
-    .comment-text { font-size: 0.9rem; white-space: pre-wrap; }
-    .comment-add { display: flex; gap: 8px; align-items: stretch; }
-    .comment-add input { flex: 1; }
+    .comment-text { font-size: 0.88rem; white-space: pre-wrap; }
+    .comment-add { display: flex; gap: 6px; align-items: stretch; }
+    .comment-add input { flex: 1; min-width: 0; background: var(--surface); }
 
     .toast {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
@@ -839,7 +869,7 @@
     </main>
   </div>
 
-  <!-- MODAL GRANDE DE TAREA Y COMENTARIOS -->
+  <!-- MODAL GRANDE DE TAREA (HOJA MOLESKINE + PANEL LATERAL) -->
   <dialog id="taskDialog">
     <form method="dialog" id="taskForm">
       <div class="dialog-head">
@@ -847,62 +877,73 @@
         <button type="button" id="dialogCloseX" aria-label="Cerrar" style="padding:3px 9px;">✕</button>
       </div>
       <input type="hidden" id="taskId" />
-      <div class="field">
-        <label>Título</label>
-        <input id="taskTitle" required />
-      </div>
-      <div class="dialog-grid">
-        <div class="field">
-          <label>Estado</label>
-          <select id="taskStatus">
-            <option value="todo">Por hacer</option>
-            <option value="doing">En curso</option>
-            <option value="done">Hecho</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Área</label>
-          <select id="taskArea">
-            <option>Trabajo</option><option>Casa</option><option>DIY</option><option>Trading</option><option>Personal</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Urgencia</label>
-          <select id="taskPriority">
-            <option value="high">Alta (Rojo)</option>
-            <option value="medium">Media (Ámbar)</option>
-            <option value="low">Baja (Gris)</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label>Fecha objetivo</label>
-        <div class="date-shortcuts">
-          <button type="button" data-offset="0">Hoy</button>
-          <button type="button" data-offset="1">Mañana</button>
-          <button type="button" data-offset="7">Próx. semana</button>
-          <button type="button" data-offset="">Sin fecha</button>
-        </div>
-        <input id="taskDate" type="date" />
-      </div>
-      <div class="field">
-        <label>Nota / Descripción</label>
-        <textarea id="taskNotes" rows="3" placeholder="Detalles, enlaces o contexto de la tarea..."></textarea>
+
+      <div class="dialog-mobile-tabs">
+        <button type="button" id="dlgTabNoteBtn" class="active">Nota</button>
+        <button type="button" id="dlgTabSideBtn">Datos y comentarios (<span id="dlgTabCommentsCount">0</span>)</button>
       </div>
 
-      <div class="comments-section">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:0.9rem;">Comentarios y seguimiento</strong>
-          <span class="meta" id="commentsCount">0</span>
+      <div class="dialog-layout">
+        <!-- Columna principal: Hoja Moleskine -->
+        <div class="dialog-main" id="dialogMainCol">
+          <div class="task-paper-card">
+            <input id="taskTitle" class="memo-title-input" type="text" required placeholder="Título de la tarea..." />
+            <textarea id="taskNotes" class="memo-textarea" placeholder="Escribe aquí notas amplias, pasos, enlaces o contexto como en tu libreta..."></textarea>
+          </div>
         </div>
-        <div id="commentsList" class="comments-list"></div>
-        <div class="comment-add">
-          <input id="newCommentInput" type="text" placeholder="Añadir comentario (ej. llamado, pendiente respuesta)..." />
-          <button type="button" id="addCommentBtn">Añadir</button>
+
+        <!-- Columna derecha: Metadatos y comentarios -->
+        <div class="dialog-side" id="dialogSideCol">
+          <div class="dialog-meta-grid">
+            <div class="field">
+              <label>Estado</label>
+              <select id="taskStatus" style="background:var(--surface);">
+                <option value="todo">Por hacer</option>
+                <option value="doing">En curso</option>
+                <option value="done">Hecho</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Área</label>
+              <select id="taskArea" style="background:var(--surface);">
+                <option>Trabajo</option><option>Casa</option><option>DIY</option><option>Trading</option><option>Personal</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label>Urgencia</label>
+            <select id="taskPriority" style="background:var(--surface);">
+              <option value="high">Alta (Rojo)</option>
+              <option value="medium">Media (Ámbar)</option>
+              <option value="low">Baja (Gris)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Fecha objetivo</label>
+            <div class="date-shortcuts">
+              <button type="button" data-offset="0">Hoy</button>
+              <button type="button" data-offset="1">Mañana</button>
+              <button type="button" data-offset="7">+1 sem</button>
+              <button type="button" data-offset="">Sin fecha</button>
+            </div>
+            <input id="taskDate" type="date" style="background:var(--surface);" />
+          </div>
+
+          <div class="comments-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:0.86rem;">Comentarios</strong>
+              <span class="meta" id="commentsCount">0</span>
+            </div>
+            <div id="commentsList" class="comments-list"></div>
+            <div class="comment-add">
+              <input id="newCommentInput" type="text" placeholder="Añadir comentario..." />
+              <button type="button" id="addCommentBtn">Añadir</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
         <button type="button" id="deleteInDialogBtn" style="margin-right:auto;color:var(--red);" class="hidden">Borrar tarea</button>
         <button type="button" id="cancelDialog">Cancelar</button>
         <button type="submit" class="primary">Guardar</button>
@@ -963,13 +1004,14 @@
     let memoSaveTimer = null;
     let currentView = "calendar";
     let planningGroupBy = "date";
-    let radarFilter = null; // null | 'overdue' | 'hoyman' | 'week' | 'nodate'
+    let radarFilter = null;
     let includeDonePlanning = false;
     let includeDoneCalendar = false;
     let selectedDay = null;
     let selectedArea = "Todas";
     let activeMemoId = state.memoNotes[0]?.id || null;
     let mobileTab = "todo";
+    let dialogMobileTab = "note";
     let undoSnapshot = null;
     let undoTimer = null;
     let moveTaskId = null;
@@ -995,7 +1037,7 @@
         const parsed = JSON.parse(rest.slice(0, endIdx));
         return { body, comments: Array.isArray(parsed) ? parsed : [] };
       } catch {
-        return { body, comments: [] };
+        return { body: text, comments: [] };
       }
     }
     function packNotes(body, comments) {
@@ -1645,9 +1687,23 @@
         : `<p class="meta">No hay tareas archivadas.</p>`;
     }
 
-    // COMENTARIOS EN MODAL
+    // COMENTARIOS Y TABS EN MODAL
+    function updateDialogMobileTabs() {
+      const mainCol = document.getElementById("dialogMainCol");
+      const sideCol = document.getElementById("dialogSideCol");
+      const btnNote = document.getElementById("dlgTabNoteBtn");
+      const btnSide = document.getElementById("dlgTabSideBtn");
+      btnNote.classList.toggle("active", dialogMobileTab === "note");
+      btnSide.classList.toggle("active", dialogMobileTab === "side");
+      mainCol.classList.toggle("hidden-tab", dialogMobileTab !== "note");
+      sideCol.classList.toggle("hidden-tab", dialogMobileTab !== "side");
+    }
+    document.getElementById("dlgTabNoteBtn").onclick = () => { dialogMobileTab = "note"; updateDialogMobileTabs(); };
+    document.getElementById("dlgTabSideBtn").onclick = () => { dialogMobileTab = "side"; updateDialogMobileTabs(); };
+
     function renderComments() {
       document.getElementById("commentsCount").textContent = dialogComments.length;
+      document.getElementById("dlgTabCommentsCount").textContent = dialogComments.length;
       const listEl = document.getElementById("commentsList");
       listEl.innerHTML = dialogComments.length
         ? dialogComments.map((c, idx) => `
@@ -1658,7 +1714,7 @@
               </div>
               <div class="comment-text">${escapeHtml(c.text)}</div>
             </div>`).join("")
-        : `<div class="meta">Aún no hay comentarios. Usa el campo de abajo para añadir seguimiento.</div>`;
+        : `<div class="meta">Sin comentarios todavía.</div>`;
     }
     document.getElementById("addCommentBtn").onclick = () => {
       const inp = document.getElementById("newCommentInput");
@@ -2016,6 +2072,7 @@
     function openDialog(task = null, presetDate = "") {
       const parsed = unpackNotes(task?.notes || "");
       dialogComments = [...parsed.comments];
+      dialogMobileTab = "note";
       document.getElementById("dialogTitle").textContent = task ? "Detalle de tarea" : "Nueva tarea";
       document.getElementById("taskId").value = task?.id || "";
       document.getElementById("taskTitle").value = task?.title || "";
@@ -2027,6 +2084,7 @@
       document.getElementById("newCommentInput").value = "";
       document.getElementById("deleteInDialogBtn").classList.toggle("hidden", !task);
       renderComments();
+      updateDialogMobileTabs();
       dialog.showModal();
     }
     document.getElementById("newTaskBtn").onclick = () => openDialog(null, currentView === "calendar" ? calSelectedDate : (selectedDay || ""));
