@@ -133,9 +133,9 @@
     .view-switch button {
       background: transparent;
       border: none;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 7px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -306,6 +306,7 @@
     .radar-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
     .radar-value.danger { color: var(--red); }
     .radar-value.warn { color: var(--amber); }
+    .radar-value.ok { color: var(--green); }
 
     .drop-zones {
       display: grid;
@@ -377,6 +378,81 @@
     .plan-row-title.done { text-decoration: line-through; color: var(--muted); }
     .plan-actions { display: flex; flex-wrap: wrap; gap: 5px; }
     .plan-actions button { padding: 4px 8px; font-size: 0.78rem; background: var(--surface); }
+
+    /* RUTAS (Clientes y progreso trimestral) */
+    .route-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .route-header {
+      width: 100%;
+      background: var(--surface);
+      border: none;
+      border-radius: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .route-header:hover { background: var(--surface-2); }
+    .route-title-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; }
+    .route-progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 210px; flex: 0 0 auto; }
+    .progress-bar {
+      width: 120px;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .progress-fill.done { background: var(--green); }
+    .route-body { border-top: 1px solid var(--border); }
+    .client-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .client-row:last-child { border-bottom: none; }
+    .client-name { font-weight: 600; font-size: 0.9rem; }
+    .client-name.complete { color: var(--green); }
+    .visit-dots { display: inline-flex; gap: 5px; align-items: center; }
+    .v-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      display: inline-block;
+    }
+    .v-dot.filled { background: var(--accent); border-color: var(--accent); }
+    .v-dot.done { background: var(--green); border-color: var(--green); }
+    .client-controls { display: flex; align-items: center; gap: 6px; }
+    .client-controls button { padding: 5px 10px; font-size: 0.82rem; background: var(--surface-2); }
+    .client-controls button.plus-btn {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+      min-width: 44px;
+    }
+    .client-controls button.plus-btn:hover { background: var(--accent-hover); }
+    .client-controls button.plus-btn:disabled { opacity: 0.45; cursor: default; }
 
     /* Popover flotante de hover en Planning */
     .hover-popover {
@@ -689,7 +765,7 @@
         <img src="./goalio.png" alt="Goalio" class="brand-logo" />
         <strong style="font-size:1.25rem;letter-spacing:-0.02em;">GOALIO</strong>
       </div>
-      <p class="meta" style="margin:0;">Inicia sesión para sincronizar tus tareas y memorándums entre PC y móvil.</p>
+      <p class="meta" style="margin:0;">Inicia sesión para sincronizar tus tareas, rutas y memorándums entre PC y móvil.</p>
       <div class="field" style="margin:0;">
         <label>Correo electrónico</label>
         <input id="loginEmail" type="email" autocomplete="email" required placeholder="tu@correo.com" />
@@ -714,6 +790,7 @@
         </div>
         <nav class="view-switch" aria-label="Vista principal">
           <button id="viewCalendarBtn" class="active" type="button">Calendario</button>
+          <button id="viewRoutesBtn" type="button">Rutas</button>
           <button id="viewGoalsBtn" type="button">Objetivos</button>
           <button id="viewBoardBtn" type="button">Tablero</button>
           <button id="viewPlanningBtn" type="button">Planning <span id="overdueBadge" class="badge-red hidden">0</span></button>
@@ -802,6 +879,26 @@
         <div id="planningGroups"></div>
       </section>
 
+      <!-- RUTAS (90 clientes × 5 visitas / trimestre) -->
+      <section id="routesView" class="hidden">
+        <div id="routesKpis" class="radar-grid"></div>
+        <div class="view-bar">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:1;">
+            <input id="routeSearchInput" type="search" placeholder="Buscar cliente o ruta..." style="min-width:200px;flex:1;max-width:300px;" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;cursor:pointer;">
+              <input id="onlyPendingRoutes" type="checkbox" /> Solo pendientes (&lt;5)
+            </label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="toggleAllRoutesBtn" type="button">Expandir todo</button>
+            <button id="addRouteClientBtn" type="button">+ Cliente</button>
+            <button id="importRoutesBtn" type="button">Importar Excel</button>
+            <button id="resetQuarterBtn" type="button" style="color:var(--red);">Nuevo trimestre</button>
+          </div>
+        </div>
+        <div id="routesList"></div>
+      </section>
+
       <!-- CALENDARIO -->
       <section id="calendarView">
         <div class="year-overview">
@@ -884,7 +981,6 @@
       </div>
 
       <div class="dialog-layout">
-        <!-- Columna principal: Hoja Moleskine -->
         <div class="dialog-main" id="dialogMainCol">
           <div class="task-paper-card">
             <input id="taskTitle" class="memo-title-input" type="text" required placeholder="Título de la tarea..." />
@@ -892,7 +988,6 @@
           </div>
         </div>
 
-        <!-- Columna derecha: Metadatos y comentarios -->
         <div class="dialog-side" id="dialogSideCol">
           <div class="dialog-meta-grid">
             <div class="field">
@@ -951,6 +1046,25 @@
     </form>
   </dialog>
 
+  <!-- MODAL IMPORTAR RUTAS DESDE EXCEL -->
+  <dialog id="importRoutesDialog" style="width:min(560px, 95vw);">
+    <form method="dialog" id="importRoutesForm">
+      <div class="dialog-head">
+        <h3 style="margin:0;">Importar rutas desde Excel</h3>
+        <button type="button" id="closeImportRoutesBtn" style="padding:3px 9px;">✕</button>
+      </div>
+      <p class="meta" style="margin-top:0;">Pega aquí las dos columnas copiadas de Excel (<code>NOMBRE</code> y <code>RUTA</code> separadas por tabulador o punto y coma):</p>
+      <textarea id="importRoutesText" rows="10" style="width:100%;font-family:monospace;font-size:0.82rem;" placeholder="IGLESIAS RIO, ENRIQUE	H. UNIV. A CORUÑA&#10;COSTA ARPIN, EVA	C. ESP. ARQUITECTO MARCIDE"></textarea>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:0.85rem;cursor:pointer;">
+        <input id="importReplaceAll" type="checkbox" /> Reemplazar toda la lista actual (si lo desmarcas, solo añade los nuevos)
+      </label>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+        <button type="button" id="cancelImportRoutesBtn">Cancelar</button>
+        <button type="submit" class="primary">Importar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- MENÚ FLOTANTE PARA MOVER EN TABLERO -->
   <div id="movePopover" class="move-popover" role="menu">
     <button type="button" data-dest="todo">Por hacer</button>
@@ -974,6 +1088,11 @@
     const STORAGE_KEY = "goalio_state_v1";
     const COMMENTS_MARKER = "\n<!--GOALIO_COMMENTS:";
     const COMMENTS_END = "-->";
+    const ROUTES_MEMO_TITLE = "__GOALIO_ROUTES_DATA__";
+    const QUARTERLY_TARGET = 5;
+
+    // 90 clientes / 15 rutas precargados desde RUTAS A.xlsx
+    const DEFAULT_ROUTE_CLIENTS = [{"id": "r-001", "name": "IGLESIAS RIO, ENRIQUE", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-002", "name": "COSTA ARPIN, EVA", "route": "C. ESP. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-003", "name": "MARTINEZ BENDAYAN, ISAAC", "route": "C. ESP. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-004", "name": "MARZOA RIVAS, RAQUEL", "route": "C. ESP. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-005", "name": "REY FARIÑA, SANDRA", "route": "C. ESP. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-006", "name": "NAYA RIOS, LUCIA", "route": "C. ESP. VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-007", "name": "PAZ GONZALEZ, JOSE MANUEL", "route": "C. ESP. VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-008", "name": "RAÑA MARTINEZ, NATIVIDAD", "route": "C. ESP. VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-009", "name": "ALVAREZ PONTE, MARIA ISABEL", "route": "C.S. A CORUÑA CASA DO MAR", "visits": 0, "lastVisit": ""}, {"id": "r-010", "name": "BARRAL CASTRO, MANUEL", "route": "C.S. A CORUÑA CASA DO MAR", "visits": 0, "lastVisit": ""}, {"id": "r-011", "name": "EXPOSITO SEGADE, ALFONSO", "route": "C.S. MATOGRANDE", "visits": 0, "lastVisit": ""}, {"id": "r-012", "name": "SEOANE CRUZ, VICTORIA", "route": "C.S. MATOGRANDE", "visits": 0, "lastVisit": ""}, {"id": "r-013", "name": "VILAR FERNANDEZ, ANA ISABEL", "route": "C.S. MATOGRANDE", "visits": 0, "lastVisit": ""}, {"id": "r-014", "name": "AGROMAYOR FAILDE, AQUILINO", "route": "C.S. OS MALLOS", "visits": 0, "lastVisit": ""}, {"id": "r-015", "name": "CASAL PETEIRO, MARIA CRISTINA", "route": "C.S. OS MALLOS", "visits": 0, "lastVisit": ""}, {"id": "r-016", "name": "FERREIRO VIGO, LIDIA", "route": "C.S. OS MALLOS", "visits": 0, "lastVisit": ""}, {"id": "r-017", "name": "DIAZ DIAZ, JOSE LUIS", "route": "H. ABENTE Y LAGO", "visits": 0, "lastVisit": ""}, {"id": "r-018", "name": "FONTELA VIVANCO, EVA", "route": "H. ABENTE Y LAGO", "visits": 0, "lastVisit": ""}, {"id": "r-019", "name": "SABORIDO FROJAN, JUAN PASTOR", "route": "H. ABENTE Y LAGO", "visits": 0, "lastVisit": ""}, {"id": "r-020", "name": "VIDAL PEREZ, RAFAEL CARLOS", "route": "H. ABENTE Y LAGO", "visits": 0, "lastVisit": ""}, {"id": "r-021", "name": "YAÑEZ WONENBURGER, JUAN CARLOS", "route": "H. ABENTE Y LAGO", "visits": 0, "lastVisit": ""}, {"id": "r-022", "name": "ABELLA CORRAL, JAVIER", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-023", "name": "ANEIROS DIAZ, ANGEL", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-024", "name": "COMBARRO EIRIZ, MARINA", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-025", "name": "COTOVAD BELLAS, LAURA", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-026", "name": "LAPEÑA REGUERO, MIGUEL", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-027", "name": "MELLA PEREZ, CARMEN", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-028", "name": "SAGASTAGOITIA FORNIE, MARTA", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-029", "name": "SANCHEZ BAO, ANA MARIA", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-030", "name": "VARELA CANCELO, ARIANA", "route": "H. ARQUITECTO MARCIDE", "visits": 0, "lastVisit": ""}, {"id": "r-031", "name": "LORENZO ALVAREZ, JOSE MANUEL", "route": "H. HM MODELO", "visits": 0, "lastVisit": ""}, {"id": "r-032", "name": "VAZQUEZ REY, MARIA EUGENIA", "route": "H. HM MODELO", "visits": 0, "lastVisit": ""}, {"id": "r-033", "name": "ABA ROMERO, ANTONIO FRANCISCO", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-034", "name": "AVILA GONZALEZ, MARIA JOSE", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-035", "name": "CAJARAVILLE MARTINEZ, SABELA", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-036", "name": "CLAVERO FERNANDEZ, ELVIRA", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-037", "name": "FUENTE CID, RAMON DE", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-038", "name": "VILLANUEVA MORGADE, MARIA LUZ", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}, {"id": "r-039", "name": "ALLER LABANDEIRA, VANESA", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-040", "name": "BAYONA GRACIA, FERNANDO", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-041", "name": "DURAN RIVAS, ALBERTO", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-042", "name": "EXPOSITO RUIZ, IRENE", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-043", "name": "FREIJO ARCE, MARTA ELENA", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-044", "name": "MENENDEZ RODRIGUEZ, LUIS", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-045", "name": "NOVO PONTE, ANA", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-046", "name": "PRIETO TENREIRO, ALMA MARIA", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-047", "name": "PUY NUÑEZ, ALFREDO", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-048", "name": "PUÑAL VIDAL, MARIA DE LOS ANGELES", "route": "H. NAVAL FERROL", "visits": 0, "lastVisit": ""}, {"id": "r-049", "name": "ALVAREZ SEGRERA, CARLOS EMILIO", "route": "H. RIBERA JUAN CARDONA", "visits": 0, "lastVisit": ""}, {"id": "r-050", "name": "ANGELICA MAINA, ANDREA", "route": "H. RIBERA JUAN CARDONA", "visits": 0, "lastVisit": ""}, {"id": "r-051", "name": "PIA IGLESIAS, GONZALO FERNANDO", "route": "H. RIBERA JUAN CARDONA", "visits": 0, "lastVisit": ""}, {"id": "r-052", "name": "SUAREZ TEMBRA, MANUEL ANTONIO", "route": "H. SAN RAFAEL", "visits": 0, "lastVisit": ""}, {"id": "r-053", "name": "ABELLAS SEQUEIROS, ROSA ALBA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-054", "name": "BARES GONZALEZ, MARIA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-055", "name": "BELLO RODRIGUEZ, LAURA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-056", "name": "CAMARA GOMEZ, MARIA DE LA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-057", "name": "CARDOSO CALO, NOELIA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-058", "name": "CORES BARTOLOME, CARLOS", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-059", "name": "COUCE BARREIRO, LAURA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-060", "name": "DUBOIS SILVA, ALVARO", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-061", "name": "FANDIÑO ORGEIRA, JOSE MANUEL", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-062", "name": "FEAL PAINCEIRAS, MARIA JOSE", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-063", "name": "FERNANDEZ VAZQUEZ, XABIER", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-064", "name": "GARCIA ANTELO, MARIA JOSE", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-065", "name": "GARCIA ROCA, LUCIA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-066", "name": "GUILLEN BLANCO, CONCEPCION", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-067", "name": "LEMA DEVESA, MARIA DEL CARMEN", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-068", "name": "LEMA FACAL, MARIA TERESA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-069", "name": "LOPEZ REAL, ANA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-070", "name": "MAREY LOPEZ, JOSE MANUEL", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-071", "name": "MENDEZ EIRIN, ELIZABET", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-072", "name": "ORTEGON AGUILAR, ESPERANZA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-073", "name": "PAZOS FERRO, ANA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-074", "name": "PEREZ SOUSA, CELIA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-075", "name": "PIÑEIRO PORTELA, MIRIAM", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-076", "name": "RAMOS ALONSO, LAURA", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-077", "name": "RODRIGUEZ FERNANDEZ, JOSE ANGEL", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-078", "name": "RODRIGUEZ VILELA, ALEJANDRO", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-079", "name": "SANTOS GARCIA, DIEGO", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-080", "name": "SECO GONZALEZ, AMADEO JOSE", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-081", "name": "SOTO GONZALEZ, ALFONSO", "route": "H. UNIV. A CORUÑA", "visits": 0, "lastVisit": ""}, {"id": "r-082", "name": "BELLO PORTO, JACOBO", "route": "UAD ACLAD", "visits": 0, "lastVisit": ""}, {"id": "r-083", "name": "CANCELO MARTINEZ, MARIA", "route": "UAD ACLAD", "visits": 0, "lastVisit": ""}, {"id": "r-084", "name": "FERNANDEZ BAZ, IRIA", "route": "UAD ACLAD", "visits": 0, "lastVisit": ""}, {"id": "r-085", "name": "RODRIGUEZ BARCA, TANIA", "route": "UAD ACLAD", "visits": 0, "lastVisit": ""}, {"id": "r-086", "name": "BALBAS RODRIGUEZ, CONCEPCION CARMEN", "route": "USM CORUÑA I,II,III VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-087", "name": "BOBADILLA PEREZ, MARIA EVA", "route": "USM CORUÑA I,II,III VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-088", "name": "GOMEZ PARDIÑAS, SONIA", "route": "USM CORUÑA I,II,III VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-089", "name": "GONZALEZ SANTOS, MONICA", "route": "USM CORUÑA I,II,III VENTORRILLO", "visits": 0, "lastVisit": ""}, {"id": "r-090", "name": "FERNADEZ DIAZ, ALBA", "route": "H. MARITIMO DE OZA", "visits": 0, "lastVisit": ""}];
 
     const LocalCache = {
       load() {
@@ -984,10 +1103,12 @@
             tasks: Array.isArray(p.tasks) ? p.tasks : [],
             archive: Array.isArray(p.archive) ? p.archive : [],
             memoNotes: Array.isArray(p.memoNotes) ? p.memoNotes : [],
+            routes: Array.isArray(p.routes) && p.routes.length ? p.routes : JSON.parse(JSON.stringify(DEFAULT_ROUTE_CLIENTS)),
+            routesMemoId: p.routesMemoId || null,
             theme: p.theme || "light"
           };
         } catch {
-          return { tasks: [], archive: [], memoNotes: [], theme: "light" };
+          return { tasks: [], archive: [], memoNotes: [], routes: JSON.parse(JSON.stringify(DEFAULT_ROUTE_CLIENTS)), routesMemoId: null, theme: "light" };
         }
       },
       save(s) { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
@@ -1002,6 +1123,7 @@
     let currentUser = null;
     let realtimeChannel = null;
     let memoSaveTimer = null;
+    let routesSaveTimer = null;
     let currentView = "calendar";
     let planningGroupBy = "date";
     let radarFilter = null;
@@ -1012,6 +1134,7 @@
     let activeMemoId = state.memoNotes[0]?.id || null;
     let mobileTab = "todo";
     let dialogMobileTab = "note";
+    let expandedRoutes = new Set();
     let undoSnapshot = null;
     let undoTimer = null;
     let moveTaskId = null;
@@ -1037,7 +1160,7 @@
         const parsed = JSON.parse(rest.slice(0, endIdx));
         return { body, comments: Array.isArray(parsed) ? parsed : [] };
       } catch {
-        return { body: text, comments: [] };
+        return { body, comments: [] };
       }
     }
     function packNotes(body, comments) {
@@ -1076,6 +1199,17 @@
     function formatDateTime(ts) {
       if (!ts) return "";
       return new Date(ts).toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    }
+    function quarterProgressPct() {
+      const now = new Date();
+      const qStartMonth = Math.floor(now.getMonth() / 3) * 3;
+      const qStart = new Date(now.getFullYear(), qStartMonth, 1);
+      const qEnd = new Date(now.getFullYear(), qStartMonth + 3, 1);
+      const elapsed = Math.max(0, Math.min(1, (now - qStart) / (qEnd - qStart)));
+      return {
+        label: `Q${Math.floor(now.getMonth() / 3) + 1} ${now.getFullYear()}`,
+        pct: Math.round(elapsed * 100)
+      };
     }
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
@@ -1135,6 +1269,26 @@
       };
     }
 
+    async function saveRoutesToCloud() {
+      LocalCache.save(state);
+      if (!currentUser) return;
+      clearTimeout(routesSaveTimer);
+      routesSaveTimer = setTimeout(async () => {
+        setSyncStatus("syncing");
+        const id = state.routesMemoId || crypto.randomUUID();
+        state.routesMemoId = id;
+        LocalCache.save(state);
+        const { error } = await sb.from("memo_notes").upsert({
+          id,
+          user_id: currentUser.id,
+          title: ROUTES_MEMO_TITLE,
+          content: JSON.stringify(state.routes),
+          pinned: false
+        });
+        setSyncStatus(error ? "offline" : "online");
+      }, 300);
+    }
+
     async function loadFromCloud() {
       if (!currentUser) return;
       setSyncStatus("syncing");
@@ -1149,7 +1303,23 @@
       const allTasks = (tRes.data || []).map(taskFromDb);
       state.tasks = allTasks.filter(t => !t.archivedAt);
       state.archive = allTasks.filter(t => t.archivedAt);
-      state.memoNotes = (mRes.data || []).map(memoFromDb);
+
+      const allMemos = (mRes.data || []).map(memoFromDb);
+      const routesMemo = allMemos.find(m => m.title === ROUTES_MEMO_TITLE);
+      state.memoNotes = allMemos.filter(m => m.title !== ROUTES_MEMO_TITLE);
+
+      if (routesMemo) {
+        state.routesMemoId = routesMemo.id;
+        try {
+          const parsed = JSON.parse(routesMemo.content || "[]");
+          if (Array.isArray(parsed) && parsed.length) state.routes = parsed;
+        } catch {}
+      } else {
+        // Primera vez en la nube: subimos la lista precargada de 90 clientes
+        state.routes = Array.isArray(state.routes) && state.routes.length ? state.routes : JSON.parse(JSON.stringify(DEFAULT_ROUTE_CLIENTS));
+        saveRoutesToCloud();
+      }
+
       if (!activeMemoId || !state.memoNotes.some(n => n.id === activeMemoId)) {
         activeMemoId = state.memoNotes[0]?.id || null;
       }
@@ -1296,6 +1466,10 @@
 
     function renderAreas() {
       const box = document.getElementById("areaFilters");
+      const showAreas = currentView === "board" || currentView === "planning" || currentView === "calendar";
+      box.classList.toggle("hidden", !showAreas);
+      document.getElementById("quickForm").classList.toggle("hidden", !showAreas);
+      if (!showAreas) return;
       box.innerHTML = "";
       AREAS.forEach(a => {
         const b = document.createElement("button");
@@ -1528,6 +1702,123 @@
       document.getElementById("includeDonePlanning").checked = includeDonePlanning;
     }
 
+    // RENDER RUTAS
+    function renderRoutes() {
+      const q = document.getElementById("routeSearchInput").value.trim().toLowerCase();
+      const onlyPending = document.getElementById("onlyPendingRoutes").checked;
+      const allClients = state.routes || [];
+      const totalClients = allClients.length;
+      const targetTotal = totalClients * QUARTERLY_TARGET;
+      const doneVisits = allClients.reduce((acc, c) => acc + Math.min(QUARTERLY_TARGET, Number(c.visits) || 0), 0);
+      const completedClients = allClients.filter(c => (Number(c.visits) || 0) >= QUARTERLY_TARGET).length;
+      const pendingClients = totalClients - completedClients;
+      const pctDone = targetTotal ? Math.round((doneVisits / targetTotal) * 100) : 0;
+      const qInfo = quarterProgressPct();
+
+      let rhythmLabel = "En ritmo";
+      let rhythmClass = "";
+      if (pctDone >= qInfo.pct + 5) { rhythmLabel = "Adelantado"; rhythmClass = "ok"; }
+      else if (pctDone <= qInfo.pct - 8) { rhythmLabel = "Retrasado"; rhythmClass = "danger"; }
+
+      document.getElementById("routesKpis").innerHTML = `
+        <div class="radar-card">
+          <span class="radar-label">Visitas (${qInfo.label})</span>
+          <span class="radar-value">${doneVisits}<span style="font-size:0.95rem;color:var(--muted);font-weight:500;"> / ${targetTotal}</span></span>
+          <span class="meta">${pctDone}% completado</span>
+        </div>
+        <div class="radar-card">
+          <span class="radar-label">Ritmo trimestre (${qInfo.pct}%)</span>
+          <span class="radar-value ${rhythmClass}" style="font-size:1.25rem;padding-top:4px;">${rhythmLabel}</span>
+          <span class="meta">Comparado con días transcurridos</span>
+        </div>
+        <div class="radar-card">
+          <span class="radar-label">Clientes cerrados (5/5)</span>
+          <span class="radar-value ok">${completedClients}</span>
+          <span class="meta">de ${totalClients} totales</span>
+        </div>
+        <div class="radar-card">
+          <span class="radar-label">Pendientes (&lt; 5)</span>
+          <span class="radar-value ${pendingClients > 0 ? "warn" : "ok"}">${pendingClients}</span>
+          <span class="meta">${targetTotal - doneVisits} visitas restantes</span>
+        </div>`;
+
+      const filtered = allClients.filter(c => {
+        if (onlyPending && (Number(c.visits) || 0) >= QUARTERLY_TARGET) return false;
+        if (q && !`${c.name} ${c.route}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const byRoute = new Map();
+      filtered.forEach(c => {
+        const rName = c.route || "SIN RUTA";
+        if (!byRoute.has(rName)) byRoute.set(rName, []);
+        byRoute.get(rName).push(c);
+      });
+
+      const listEl = document.getElementById("routesList");
+      const routeEntries = [...byRoute.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+
+      if (!routeEntries.length) {
+        listEl.innerHTML = `<div class="planning-group"><div class="plan-row"><span class="meta">No hay clientes que coincidan con el filtro.</span></div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = routeEntries.map(([routeName, clients]) => {
+        const rDone = clients.reduce((s, c) => s + Math.min(QUARTERLY_TARGET, Number(c.visits) || 0), 0);
+        const rTarget = clients.length * QUARTERLY_TARGET;
+        const rPct = rTarget ? Math.round((rDone / rTarget) * 100) : 0;
+        const isOpen = expandedRoutes.has(routeName) || Boolean(q);
+        const sortedClients = [...clients].sort((a, b) => (a.visits - b.visits) || a.name.localeCompare(b.name));
+
+        const rowsHtml = isOpen ? `
+          <div class="route-body">
+            ${sortedClients.map(c => {
+              const v = Math.min(QUARTERLY_TARGET, Number(c.visits) || 0);
+              const isComplete = v >= QUARTERLY_TARGET;
+              const dots = Array.from({ length: QUARTERLY_TARGET }, (_, i) =>
+                `<span class="v-dot ${i < v ? (isComplete ? "done" : "filled") : ""}"></span>`
+              ).join("");
+              return `
+                <div class="client-row">
+                  <div style="min-width:200px;flex:1;">
+                    <div class="client-name ${isComplete ? "complete" : ""}">${escapeHtml(c.name)}</div>
+                    <div class="meta">
+                      <span>${v}/${QUARTERLY_TARGET} visitas</span>
+                      ${c.lastVisit ? `<span>· Última: ${c.lastVisit}</span>` : `<span>· Sin visitas aún</span>`}
+                    </div>
+                  </div>
+                  <div class="client-controls">
+                    <span class="visit-dots" title="${v} de ${QUARTERLY_TARGET}">${dots}</span>
+                    <button type="button" data-route-dec="${c.id}" ${v <= 0 ? "disabled" : ""} title="Restar 1">-1</button>
+                    <button type="button" class="plus-btn" data-route-inc="${c.id}" ${isComplete ? "disabled" : ""} title="Registrar visita">+1</button>
+                    <button type="button" data-route-del="${c.id}" title="Eliminar cliente" style="color:var(--muted);">✕</button>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>` : "";
+
+        return `
+          <div class="route-card">
+            <button type="button" class="route-header" data-toggle-route="${escapeHtml(routeName)}">
+              <div class="route-title-wrap">
+                <span>${isOpen ? "▾" : "▸"}</span>
+                <strong>${escapeHtml(routeName)}</strong>
+                <span class="tag">${clients.length} cli.</span>
+              </div>
+              <div class="route-progress-wrap">
+                <div class="progress-bar"><div class="progress-fill ${rPct === 100 ? "done" : ""}" style="width:${rPct}%"></div></div>
+                <span class="meta" style="min-width:68px;justify-content:flex-end;"><strong>${rDone}/${rTarget}</strong> (${rPct}%)</span>
+              </div>
+            </button>
+            ${rowsHtml}
+          </div>`;
+      }).join("");
+
+      const allRouteNames = [...new Set(allClients.map(c => c.route || "SIN RUTA"))];
+      const allOpen = allRouteNames.length > 0 && allRouteNames.every(r => expandedRoutes.has(r));
+      document.getElementById("toggleAllRoutesBtn").textContent = allOpen ? "Plegar todo" : "Expandir todo";
+    }
+
     function renderCalendar() {
       document.getElementById("yearLabel").textContent = calYear;
       document.getElementById("monthLabel").textContent = formatMonthTitle(calYear, calMonth);
@@ -1668,16 +1959,19 @@
       document.getElementById("viewBoardBtn").classList.toggle("active", currentView === "board");
       document.getElementById("viewPlanningBtn").classList.toggle("active", currentView === "planning");
       document.getElementById("viewCalendarBtn").classList.toggle("active", currentView === "calendar");
+      document.getElementById("viewRoutesBtn").classList.toggle("active", currentView === "routes");
       document.getElementById("viewGoalsBtn").classList.toggle("active", currentView === "goals");
 
       document.getElementById("boardView").classList.toggle("hidden", currentView !== "board");
       document.getElementById("planningView").classList.toggle("hidden", currentView !== "planning");
       document.getElementById("calendarView").classList.toggle("hidden", currentView !== "calendar");
+      document.getElementById("routesView").classList.toggle("hidden", currentView !== "routes");
       document.getElementById("goalsView").classList.toggle("hidden", currentView !== "goals");
 
       if (currentView === "board") renderBoard();
       else if (currentView === "planning") renderPlanning();
       else if (currentView === "calendar") renderCalendar();
+      else if (currentView === "routes") renderRoutes();
       else renderMemos();
 
       document.getElementById("toggleArchiveBtn").textContent = `Archivo (${state.archive.length})`;
@@ -1741,7 +2035,119 @@
     document.getElementById("viewBoardBtn").onclick = () => { currentView = "board"; render(); };
     document.getElementById("viewPlanningBtn").onclick = () => { currentView = "planning"; render(); };
     document.getElementById("viewCalendarBtn").onclick = () => { currentView = "calendar"; render(); };
+    document.getElementById("viewRoutesBtn").onclick = () => { currentView = "routes"; render(); };
     document.getElementById("viewGoalsBtn").onclick = () => { currentView = "goals"; render(); };
+
+    // EVENTOS RUTAS
+    document.getElementById("routeSearchInput").oninput = renderRoutes;
+    document.getElementById("onlyPendingRoutes").onchange = renderRoutes;
+    document.getElementById("toggleAllRoutesBtn").onclick = () => {
+      const allRouteNames = [...new Set((state.routes || []).map(c => c.route || "SIN RUTA"))];
+      const allOpen = allRouteNames.length > 0 && allRouteNames.every(r => expandedRoutes.has(r));
+      if (allOpen) expandedRoutes.clear();
+      else allRouteNames.forEach(r => expandedRoutes.add(r));
+      renderRoutes();
+    };
+    document.getElementById("routesList").onclick = e => {
+      const toggleBtn = e.target.closest("[data-toggle-route]");
+      if (toggleBtn) {
+        const rName = toggleBtn.dataset.toggleRoute;
+        if (expandedRoutes.has(rName)) expandedRoutes.delete(rName);
+        else expandedRoutes.add(rName);
+        renderRoutes();
+        return;
+      }
+      const incId = e.target.closest("[data-route-inc]")?.dataset.routeInc;
+      if (incId) {
+        const c = state.routes.find(x => x.id === incId);
+        if (c && (Number(c.visits) || 0) < QUARTERLY_TARGET) {
+          c.visits = (Number(c.visits) || 0) + 1;
+          c.lastVisit = isoOffset(0);
+          renderRoutes();
+          saveRoutesToCloud();
+        }
+        return;
+      }
+      const decId = e.target.closest("[data-route-dec]")?.dataset.routeDec;
+      if (decId) {
+        const c = state.routes.find(x => x.id === decId);
+        if (c && (Number(c.visits) || 0) > 0) {
+          c.visits = (Number(c.visits) || 0) - 1;
+          renderRoutes();
+          saveRoutesToCloud();
+        }
+        return;
+      }
+      const delId = e.target.closest("[data-route-del]")?.dataset.routeDel;
+      if (delId) {
+        const c = state.routes.find(x => x.id === delId);
+        if (!c || !confirm(`¿Eliminar a "${c.name}" de la ruta?`)) return;
+        state.routes = state.routes.filter(x => x.id !== delId);
+        renderRoutes();
+        saveRoutesToCloud();
+      }
+    };
+    document.getElementById("addRouteClientBtn").onclick = () => {
+      const name = prompt("Nombre del cliente / médico:");
+      if (!name || !name.trim()) return;
+      const route = prompt("Nombre de la ruta / centro:", "H. UNIV. A CORUÑA");
+      if (!route || !route.trim()) return;
+      state.routes.push({
+        id: crypto.randomUUID(),
+        name: name.trim().toUpperCase(),
+        route: route.trim().toUpperCase(),
+        visits: 0,
+        lastVisit: ""
+      });
+      expandedRoutes.add(route.trim().toUpperCase());
+      renderRoutes();
+      saveRoutesToCloud();
+      showToast("Cliente añadido");
+    };
+    document.getElementById("resetQuarterBtn").onclick = () => {
+      if (!confirm("¿Iniciar nuevo trimestre? Esto pondrá a 0 las visitas y fechas de todos los clientes, manteniendo sus nombres y rutas.")) return;
+      state.routes.forEach(c => { c.visits = 0; c.lastVisit = ""; });
+      renderRoutes();
+      saveRoutesToCloud();
+      showToast("Contadores reiniciados para el nuevo trimestre");
+    };
+
+    const importRoutesDialog = document.getElementById("importRoutesDialog");
+    document.getElementById("importRoutesBtn").onclick = () => importRoutesDialog.showModal();
+    document.getElementById("closeImportRoutesBtn").onclick = () => importRoutesDialog.close();
+    document.getElementById("cancelImportRoutesBtn").onclick = () => importRoutesDialog.close();
+    document.getElementById("importRoutesForm").onsubmit = e => {
+      e.preventDefault();
+      const raw = document.getElementById("importRoutesText").value.trim();
+      if (!raw) return;
+      const replaceAll = document.getElementById("importReplaceAll").checked;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      lines.forEach(line => {
+        const parts = line.includes("\t") ? line.split("\t") : line.split(";");
+        if (parts.length < 2) return;
+        const name = parts[0].trim();
+        const route = parts[1].trim();
+        if (!name || !route) return;
+        if (name.toUpperCase() === "NOMBRE" && route.toUpperCase() === "RUTA") return;
+        parsed.push({ id: crypto.randomUUID(), name, route, visits: 0, lastVisit: "" });
+      });
+      if (!parsed.length) {
+        showToast("No se detectaron filas válidas (NOMBRE + RUTA)");
+        return;
+      }
+      if (replaceAll) {
+        state.routes = parsed;
+      } else {
+        const existing = new Set(state.routes.map(c => c.name.toUpperCase()));
+        parsed.forEach(p => { if (!existing.has(p.name.toUpperCase())) state.routes.push(p); });
+      }
+      importRoutesDialog.close();
+      document.getElementById("importRoutesText").value = "";
+      renderRoutes();
+      saveRoutesToCloud();
+      showToast(`${parsed.length} fila(s) procesadas`);
+    };
 
     const moreMenu = document.getElementById("moreMenu");
     const movePopover = document.getElementById("movePopover");
@@ -2149,6 +2555,7 @@
       state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
       state.archive = Array.isArray(parsed.archive) ? parsed.archive : [];
       state.memoNotes = Array.isArray(parsed.memoNotes) ? parsed.memoNotes : [];
+      if (Array.isArray(parsed.routes) && parsed.routes.length) state.routes = parsed.routes;
       LocalCache.save(state);
       render();
       if (currentUser) {
@@ -2158,6 +2565,7 @@
         ];
         if (allTasks.length) await sb.from("tasks").upsert(allTasks);
         if (state.memoNotes.length) await sb.from("memo_notes").upsert(state.memoNotes.map(memoToDb));
+        await saveRoutesToCloud();
         await loadFromCloud();
       }
       showToast("Copia JSON importada y subida");
